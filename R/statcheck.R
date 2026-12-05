@@ -78,8 +78,8 @@
 #' @param AllPValues Logical. If TRUE, the output will consist of a dataframe 
 #' with all detected p values, also the ones that were not part of the full 
 #' results in APA format.
-#' @param messages Logical. If TRUE, statcheck will print a progress bar while 
-#' it's extracting statistics from text.
+#' @param messages Logical. If TRUE, statcheck prints a progress bar while
+#' extracting and checking statistics.
 #' 
 #' @return A data frame containing for each extracted statistic:
 #' \describe{
@@ -143,8 +143,9 @@ statcheck <- function(texts,
   # of progress bars would be printed during testing and that makes the test 
   # results hard to read
   if(messages == TRUE){
-    message("Extracting statistics...")
-    pb <- utils::txtProgressBar(max = length(text), style = 3)
+    message("Processing statistics...")
+    pb <- utils::txtProgressBar(style = 3)
+    on.exit(close(pb), add = TRUE)
   }
   
   # for each text in the vector of input texts, extract all p-values and all
@@ -196,14 +197,9 @@ statcheck <- function(texts,
     
     # update the progress bar
     if(messages == TRUE){
-      utils::setTxtProgressBar(pb, i)
+      utils::setTxtProgressBar(pb, 0.5 * i / length(texts))
     }
     
-  }
-  
-  # close progress bar
-  if(messages == TRUE){
-    close(pb)
   }
   
   ###---------------------------------------------------------------------
@@ -252,6 +248,10 @@ statcheck <- function(texts,
       Res$Computed[i] <- result$computed_p
       Res$Error[i] <- result$error
       Res$DecisionError[i] <- result$decision_error
+      if(messages == TRUE){
+        # Leave the final percent for assembling the results.
+        utils::setTxtProgressBar(pb, 0.5 + 0.49 * i / nrow(Res))
+      }
     }
     
     ###---------------------------------------------------------------------
@@ -277,31 +277,29 @@ statcheck <- function(texts,
     
   }
   
-  # Return ------------------------------------------------------------------
-  
+  # Prepare the result before completing the progress bar.
   if (AllPValues == FALSE) {
-    
-    # Return message when there are no results
-    if (nrow(Res) > 0) {
-      class(Res) <- c("statcheck", "data.frame")
-      return(Res)
-    } else {
-      message("statcheck did not find any results")
+    result <- Res
+    empty_message <- "statcheck did not find any results"
+    if (nrow(result) > 0) {
+      class(result) <- c("statcheck", "data.frame")
     }
-    
   } else {
-    
-    if(nrow(pRes) > 0) {
-      # rename columns based on the variable names in the script constants.R
-      # first make sure that the columns are in the right order before renaming
-      pRes <- pRes[, c("Source", "p_comp", "p_value", "p_dec")]
-      colnames(pRes) <- c(VAR_SOURCE, VAR_P_COMPARISON, VAR_REPORTED_P, VAR_P_DEC)
-      
-      return(pRes)
-    } else {
-      message("statcheck did not find any p-values")
+    result <- pRes
+    empty_message <- "statcheck did not find any p-values"
+    if (nrow(result) > 0) {
+      result <- result[, c("Source", "p_comp", "p_value", "p_dec")]
+      colnames(result) <- c(VAR_SOURCE, VAR_P_COMPARISON, VAR_REPORTED_P, VAR_P_DEC)
     }
   }
+
+  if (messages == TRUE) {
+    utils::setTxtProgressBar(pb, 1)
+  }
+  if (nrow(result) > 0) {
+    return(result)
+  }
+  message(empty_message)
 }
 
 

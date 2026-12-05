@@ -48,8 +48,8 @@ assumed to be indeed one-sided and is counted as correct.}
 with all detected p values, also the ones that were not part of the full 
 results in APA format.}
 
-\item{messages}{Logical. If TRUE, statcheck will print a progress bar while 
-it's extracting statistics from text.}
+\item{messages}{Logical. If TRUE, statcheck prints a progress bar while
+extracting and checking statistics.}
 }
 \value{
 A data frame containing for each extracted statistic:
