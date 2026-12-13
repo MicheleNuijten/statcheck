@@ -34,6 +34,13 @@ extract_stats <- function(txt, stat){
     # extract the test types from the nhst results 
     test_raw <- extract_pattern(txt = nhst_raw[i],
                                 pattern = RGX_TEST_TYPE)
+    if (length(test_raw) != 1L) {
+      result <- encodeString(trimws(nhst_raw[i]), quote = '"')
+      stop(
+        "Could not identify a single test type in ", result, ".",
+        call. = FALSE
+      )
+    }
     
     # classify the test types in standard classifications
     
