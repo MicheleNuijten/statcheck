@@ -30,6 +30,16 @@ test_that("chi2-tests are retrieved from sentences", {
   expect_equal(as.character(result[[VAR_SOURCE]]), c("1", "2", "2"))
 })
 
+test_that("malformed chi2-tests identify the unparsed result", {
+  txt <- "A good fit (2 (199) = 627.73, p < .001, CFI = .94)."
+
+  expect_error(
+    statcheck(txt, messages = FALSE),
+    'Could not identify a single test type in "(2 (199) = 627.73, p < .001".',
+    fixed = TRUE
+  )
+})
+
 # variations in extracted "chi"
 test_that("variations in spelling the Greek letter chi are picked up", {
   txt1 <- "X2(28) = 2.20, p = .03"
