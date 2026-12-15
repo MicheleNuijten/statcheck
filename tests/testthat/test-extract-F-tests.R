@@ -51,3 +51,28 @@ test_that("corrected degrees of freedom in F-tests are retrieved from text", {
   expect_equal(result[[VAR_DF1]], c(2.1, 1))
   expect_equal(result[[VAR_DF2]], c(28.1, 76))
 })
+
+test_that("bare zero and one are checked as reported p-values", {
+  text <- c("F(1,210) = 0, p = 1.", "F(1,210) = 1, p = 0")
+  result <- statcheck(text, messages = FALSE)
+
+  expect_equal(result[[VAR_REPORTED_P]], c(1, 0))
+  expect_equal(result[[VAR_ERROR]], c(FALSE, TRUE))
+  expect_equal(result[[VAR_DEC_ERROR]], c(FALSE, TRUE))
+  expect_equal(result[[VAR_APAFACTOR]], c(1, 1))
+  expect_equal(result[[VAR_RAW]], sub("\\.$", "", text))
+
+  all_p <- statcheck(text, messages = FALSE, AllPValues = TRUE)
+  expect_equal(all_p[[VAR_REPORTED_P]], c(1, 0))
+  expect_equal(all_p[[VAR_P_DEC]], c(0, 0))
+
+  small_p <- "F(1,210) = 100, p = 0"
+  expect_true(statcheck(small_p, messages = FALSE)[[VAR_ERROR]])
+  expect_false(statcheck(small_p, messages = FALSE, pZeroError = FALSE)[[VAR_ERROR]])
+})
+
+test_that("p-value boundaries do not match part of a longer number", {
+  text <- c("p = 10", "p = 01", "p = 0,001", "p = 1px")
+  expect_message(statcheck(text, messages = FALSE, AllPValues = TRUE),
+                 "did not find any p-values")
+})

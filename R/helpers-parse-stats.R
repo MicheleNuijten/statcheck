@@ -188,7 +188,7 @@ extract_test_stats <- function(raw){
 extract_p_value <- function(raw){
   
   p_raw <- extract_pattern(txt = raw,
-                           pattern = RGX_P_NS)
+                           pattern = RGX_REPORTED_P)
   
   p_comp <- character()
   p_value <- numeric()
