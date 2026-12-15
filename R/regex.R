@@ -45,7 +45,10 @@ RGX_P <- "(p\\s?[<>=]\\s?\\d?\\.\\d+(?:[eE]-?\\d+)?)"
 RGX_P_NS <- paste0("(", RGX_NS, "|", RGX_P, ")")
 
 # full result
-RGX_NHST <- paste(RGX_TEST_DF, RGX_TEST_VALUE, RGX_P_NS, sep = "\\s?")
+# Accept bare zero or one without taking the prefix of a longer number.
+RGX_REPORTED_P <- paste0("(", RGX_P_NS,
+                         "|p\\s?[<>=]\\s?[01]\\b(?![.,]\\d|\\s*[xX*\u00d7]\\s*10\\b))")
+RGX_NHST <- paste(RGX_TEST_DF, RGX_TEST_VALUE, RGX_REPORTED_P, sep = "\\s?")
 
 ################################################################################
 
