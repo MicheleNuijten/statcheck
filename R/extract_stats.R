@@ -1,4 +1,4 @@
-extract_stats <- function(txt, stat){
+extract_stats <- function(txt, stat, locations = FALSE){
   
   # step 1: extract all NHST results from text -----------------------------------
   
@@ -10,7 +10,8 @@ extract_stats <- function(txt, stat){
                               pattern = RGX_NHST,
                               # don't ignore case here: we only want to extract
                               # stats reported in a specific way (e.g., t, not T)
-                              ignore.case = FALSE) 
+                              ignore.case = FALSE,
+                              locations = locations)
   
   # if there are no nhst results in the text, return an empty data frame
   if(is.null(nhst_raw)){
@@ -25,6 +26,10 @@ extract_stats <- function(txt, stat){
   df_result <- data.frame(NULL)  # will contain both df1 and df2
   test_stats <- data.frame(NULL) # will contain both test comparison and value
   pvals <- data.frame(NULL)      # will contain both p-comparison and p-value
+  if (locations) {
+    nhst_start <- attr(nhst_raw, "match_start")
+    p_start <- rep(NA_integer_, length(nhst_raw))
+  }
   
   # loop over all extracted, raw nhst results
   # each nhst result is parsed individually, in the order that they were extracted
@@ -87,7 +92,14 @@ extract_stats <- function(txt, stat){
     
     # extract p-comparison and p-value
     
-    p <- extract_p_value(raw = nhst_raw[i])
+    p <- extract_p_value(raw = nhst_raw[i], locations = locations)
+    if (locations) {
+      if (nrow(p) == 1L) {
+        p_start[i] <- nhst_start[i] + p$p_start - 1L
+      }
+      p$p_start <- NULL
+      p$p_raw <- NULL
+    }
     
     # ignore any cases with more than 1 test comparison (e.g., p >= .01)
     if(nrow(p) > 1){
@@ -116,6 +128,9 @@ extract_stats <- function(txt, stat){
     Reported.P.Value = pvals$p_value,
     dec = pvals$p_dec,
     stringsAsFactors = FALSE)
+  if (locations) {
+    nhst_parsed$p_start <- p_start
+  }
   
   if (nrow(nhst_parsed) > 0) {
   

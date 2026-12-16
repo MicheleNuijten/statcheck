@@ -75,9 +75,9 @@
 #' one-sided tests. If one or more of these strings is found in the text AND the 
 #' result would have been correct if it was a one-sided test, the result is 
 #' assumed to be indeed one-sided and is counted as correct.
-#' @param AllPValues Logical. If TRUE, the output will consist of a dataframe 
-#' with all detected p values, also the ones that were not part of the full 
-#' results in APA format.
+#' @param AllPValues Use \code{FALSE} for complete tests, \code{TRUE} for all
+#' detected p-values without test details, or \code{"with_tests"} for all
+#' detected p-values with available test details.
 #' @param messages Logical. If TRUE, statcheck will print a progress bar while 
 #' it's extracting statistics from text.
 #' 
@@ -105,10 +105,14 @@
 #'     \item{apa_factor}{What proportion of all detected p-values was part of a 
 #'     fully APA reported result?}
 #' }
+#' With \code{AllPValues = "with_tests"}, rows follow their order in each text.
+#' P-values without a complete test retain their source, comparison, value, and
+#' raw text. Their test statistics and error flags are \code{NA}.
 #' 
 #' @examples 
 #' txt <- "blablabla the effect was very significant (t(100)=1, p < 0.001)"
 #' statcheck(txt)
+#' statcheck(paste("Another result had p = .07.", txt), AllPValues = "with_tests")
 #' 
 #' @export
 
@@ -122,6 +126,10 @@ statcheck <- function(texts,
                       OneTailedTxt = FALSE,
                       AllPValues = FALSE,
                       messages = TRUE){
+  include_unmatched <- identical(AllPValues, "with_tests")
+  if (include_unmatched) {
+    AllPValues <- FALSE
+  }
   
   # We need empty data frames to store extracted statistics in
   # One for NHST results (Res) and one for p-values (pRes)
@@ -131,7 +139,7 @@ statcheck <- function(texts,
   # to indicate where the statistics came from, we need a name for the input
   # texts. In some cases, this is the name of the file the text came from, but
   # if the text has no name, number them (with leading zeros to allow sorting)
-  if (is.null(names(texts))){
+  if (length(texts) > 0L && is.null(names(texts))){
     number_names <- seq_along(texts)
     max_length <- ceiling(log10(max(number_names)))
     names(texts) <- formatC(number_names, width = max_length, format = "d", flag = "0")
@@ -159,13 +167,16 @@ statcheck <- function(texts,
     # later on to calculate the APA factor: the ratio (statcheck results)/
     # (total # of p values). It is also possible to let statcheck return this
     # dataframe instead of the data frame with NHST results.
-    pvalues <- extract_p_value(txt)
+    pvalues <- extract_p_value(txt, locations = include_unmatched)
     
     # append and close:
     # in each repetition of the loop, the extracted p-values are appended 
     # to the existing pRes data frame, so it grows in each step
     if(nrow(pvalues) > 0){
       pvalues <- cbind(Source = names(txt), pvalues)
+      if (include_unmatched) {
+        pvalues$text_index <- i
+      }
       
       pRes <- rbind(pRes, pvalues)
     }
@@ -180,13 +191,17 @@ statcheck <- function(texts,
     # reported NHST results and parses it so that the separate elements are
     # returned in one large dataframe
     nhst <- extract_stats(txt = txt,
-                          stat = stat)
+                          stat = stat,
+                          locations = include_unmatched)
     
     # append and close: same logic as for the pvalues dataframe above
     if(nrow(nhst) > 0){
       
       nhst$Source <- names(txt)
       nhst$OneTailedInTxt <- extract_1tail(txt)
+      if (include_unmatched) {
+        nhst$text_index <- i
+      }
       
       Res <- rbind(Res, nhst)
       rownames(Res) <- NULL # to avoid having duplicated row names (1, 1, 2 etc.)
@@ -264,6 +279,9 @@ statcheck <- function(texts,
     ###---------------------------------------------------------------------
     
     # select & reorder columns for final data frame
+    if (include_unmatched) {
+      test_locations <- Res[c("text_index", "p_start")]
+    }
     Res <- Res[ , c("Source", "Statistic", "df1", "df2", "Test.Comparison",
                     "Value", "Reported.Comparison", "Reported.P.Value",
                     "Computed", "Raw", "Error", "DecisionError", 
@@ -278,6 +296,14 @@ statcheck <- function(texts,
   }
   
   # Return ------------------------------------------------------------------
+  if (include_unmatched) {
+    if (!nrow(Res) && !nrow(pRes)) {
+      return(message("statcheck did not find any p-values"))
+    }
+    return(include_unmatched_pvalues(
+      Res, pRes, if (nrow(Res)) test_locations else NULL
+    ))
+  }
   
   if (AllPValues == FALSE) {
     
