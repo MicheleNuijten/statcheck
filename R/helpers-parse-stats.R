@@ -3,7 +3,7 @@
 
 # function to extract snippets of text from a string ---------------------------
 
-extract_pattern <- function(txt, pattern, ignore.case = TRUE) {
+extract_pattern <- function(txt, pattern, ignore.case = TRUE, locations = FALSE) {
   
   # extract the locations of the matches in the text:
   # gregexpr returns the position of every match in a string
@@ -32,6 +32,9 @@ extract_pattern <- function(txt, pattern, ignore.case = TRUE) {
   string <- substring(text = txt, 
                       first = string_loc, 
                       last = string_loc + attr(string_loc, "match.length") - 1)
+  if (locations) {
+    attr(string, "match_start") <- as.integer(string_loc)
+  }
   
   return(string)
 }
@@ -185,10 +188,11 @@ extract_test_stats <- function(raw){
 
 # function to extract and parse p-values --------------------------------------
 
-extract_p_value <- function(raw){
+extract_p_value <- function(raw, locations = FALSE){
   
   p_raw <- extract_pattern(txt = raw,
-                           pattern = RGX_P_NS)
+                           pattern = RGX_P_NS,
+                           locations = locations)
   
   p_comp <- character()
   p_value <- numeric()
@@ -225,9 +229,14 @@ extract_p_value <- function(raw){
     }
   }
   
-  return(data.frame(p_comp = p_comp,
-                    p_value = as.numeric(p_value),
-                    p_dec = p_dec,
-                    stringsAsFactors = FALSE))
+  pvalues <- data.frame(p_comp = p_comp,
+                        p_value = as.numeric(p_value),
+                        p_dec = p_dec,
+                        stringsAsFactors = FALSE)
+  if (locations) {
+    pvalues$p_start <- as.integer(attr(p_raw, "match_start"))
+    pvalues$p_raw <- trimws(as.character(p_raw))
+  }
+  return(pvalues)
   
 }

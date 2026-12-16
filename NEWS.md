@@ -1,5 +1,8 @@
 # statcheck (development version)
 
+* Use `statcheck(AllPValues = "with_tests")` to include standalone p-values
+  alongside complete tests in their original text order (#85).
+
 # statcheck 1.6.1
 
 ## Major changes
