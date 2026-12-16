@@ -111,6 +111,29 @@ test_that("statistics from a html are correctly retrieved and parsed", {
   
 })
 
+test_that("equivalent HTML references preserve reported test results", {
+  html_file <- tempfile(fileext = ".html")
+  writeLines(
+    "<p> t(10) = -3.25, p &lt; .05. X2(1) = 8.00, p &lt; .01. </p>",
+    html_file
+  )
+  reference <- checkHTML(html_file, messages = FALSE)
+  expect_equal(nrow(reference), 2L)
+
+  writeLines(paste0(
+    "<p> t&lpar;10&rpar;&nbsp;&#x3D;&ThinSpace;&#X2212;3.25, p &#x3c; .05.",
+    " &Chi;&sup2;&#x28;1&#x29;&nbsp;&#00061; 8.00, p &#00060; .01. </p>"
+  ), html_file)
+  expect_identical(checkHTML(html_file, messages = FALSE), reference)
+})
+
+test_that("unrelated and escaped HTML references remain literal", {
+  html_file <- tempfile(fileext = ".html")
+  text <- "&amp;#x3c; &#x3c0; &#65;"
+  writeLines(paste0("<p>", text, "</p>"), html_file)
+  expect_identical(trimws(getHTML(html_file)[[1]]), text)
+})
+
 # htmls in folder
 test_that("stats from all htmls in a folder are correctly retrieved & parsed", {
   
