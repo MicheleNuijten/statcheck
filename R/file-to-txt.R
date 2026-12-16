@@ -31,63 +31,32 @@ getHTML <- function(x){
   # Revert back to UTF-8 encoding
   strings <- stringi::stri_enc_fromutf32(strings)
   
-  # Replace html codes:
-  # from: https://dev.w3.org/html5/html-author/charref 
-  strings <- lapply(strings, gsub, pattern = "&#60;", replacement = "<", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&lt;", replacement = "<", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&LT;", replacement = "<", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#x0003C;", replacement = "<", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#x0003c;", replacement = "<", fixed = TRUE)
-  
-  strings <- lapply(strings, gsub, pattern = "&#61;", replacement = "=", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&equals;", replacement = "=", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#x0003D;", replacement = "=", fixed = TRUE)
-  
-  strings <- lapply(strings, gsub, pattern = "&#62;", replacement = ">", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&gt;", replacement = ">", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&GT;", replacement = ">", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#x0003E;", replacement = ">", fixed = TRUE)
-  
-  strings <- lapply(strings, gsub, pattern = "&#40;", replacement = "(", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#41;", replacement = ")", fixed = TRUE)
-  
-  strings <- lapply(strings, gsub, pattern = "&thinsp;", replacement = " ", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&nbsp;", replacement = " ", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&nnbsp;", replacement = " ", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#8239;", replacement = " ", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#x202F;", replacement = " ", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#32;", replacement = " ", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#160;", replacement = " ", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&ensp;", replacement = " ", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#8194;", replacement = " ", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&emsp;", replacement = " ", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#8195;", replacement = " ", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#8201;", replacement = " ", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&zwnj;", replacement = " ", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#8204;", replacement = " ", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&zwj;", replacement = " ", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#8205;", replacement = " ", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&lrm;", replacement = " ", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#8206;", replacement = " ", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&rlm;", replacement = " ", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#8207;", replacement = " ", fixed = TRUE)
+  # Decode the HTML character references used in reported statistics.
+  # Numeric references may contain leading zeroes and mixed-case hex digits.
+  references <- c(
+    "<" = "&(?:lt|LT|#0*60|(?i:#x0*3c));",
+    "=" = "&(?:equals|#0*61|(?i:#x0*3d));",
+    ">" = "&(?:gt|GT|#0*62|(?i:#x0*3e));",
+    "(" = "&(?:lpar|#0*40|(?i:#x0*28));",
+    ")" = "&(?:rpar|#0*41|(?i:#x0*29));",
+    "-" = "&(?:minus|#0*(?:45|8722)|(?i:#x0*(?:2d|2212)));",
+    "X" = "&(?:chi|Chi|#0*(?:935|967)|(?i:#x0*3(?:a7|c7)));",
+    "2" = "&(?:sup2|#0*178|(?i:#x0*b2));",
+    " " = paste0(
+      "&(?:thinsp|ThinSpace|nbsp|NonBreakingSpace|nnbsp|ensp|emsp|zwnj|zwj|lrm|rlm",
+      "|#0*(?:32|160|8194|8195|8201|8204|8205|8206|8207|8239)",
+      "|(?i:#x0*(?:20|a0|2002|2003|2009|200c|200d|200e|200f|202f)));"
+    )
+  )
+  strings <- lapply(
+    strings, stringi::stri_replace_all_regex,
+    pattern = unname(references), replacement = names(references),
+    vectorize_all = FALSE
+  )
   strings <- lapply(strings, gsub, pattern = "\\s+", replacement = " ")
   
   strings <- lapply(strings, gsub, pattern = "\n", replacement = "")
   strings <- lapply(strings, gsub, pattern = "\r", replacement = "")
-  
-  
-  strings <- lapply(strings, gsub, pattern = "&minus;", replacement = "-", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#x02212;", replacement = "-", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#8722;", replacement = "-", fixed = TRUE)
-  
-  strings <- lapply(strings, gsub, pattern = "&chi;", replacement = "X", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#x003C7;", replacement = "X", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#x003c7;", replacement = "X", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#967;", replacement = "X", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&Chi;", replacement = "X", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#x003A7;", replacement = "X", fixed = TRUE)
-  strings <- lapply(strings, gsub, pattern = "&#935;", replacement = "X", fixed = TRUE)
 
   return(strings)
 }
