@@ -1,5 +1,8 @@
 # statcheck (development version)
 
+* `statcheck()` flags results that are consistent only after allowing for
+  rounding of the reported test statistic (#36).
+
 # statcheck 1.6.1
 
 ## Major changes

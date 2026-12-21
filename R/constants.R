@@ -16,6 +16,7 @@ VAR_COMPUTED_P <- "computed_p"
 VAR_RAW <- "raw"
 VAR_ERROR <- "error"
 VAR_DEC_ERROR <- "decision_error"
+VAR_ROUNDING_REQUIRED <- "rounding_required"
 VAR_1TAILTXT <- "one_tailed_in_txt"
 VAR_APAFACTOR <- "apa_factor"
 

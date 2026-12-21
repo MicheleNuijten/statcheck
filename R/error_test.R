@@ -5,11 +5,6 @@ error_test <- function(reported_p, test_type, test_stat,
                       two_tailed,
                       alpha, pZeroError) {
   
-  # replace 'ns' for > alpha -----------------------------------------------
-  
-  reported_p[p_comparison == "ns"] <- alpha
-  p_comparison[p_comparison == "ns"] <- ">"
-  
   # compute p-values -------------------------------------------------------
  
   # take into account that the reported test statistic may have been rounded
@@ -42,6 +37,17 @@ error_test <- function(reported_p, test_type, test_stat,
                      df2 = df2,
                      two_tailed = two_tailed)
   
+  p_value_error(reported_p, p_comparison, test_comparison, p_dec,
+                low_p, up_p, alpha, pZeroError)
+}
+
+p_value_error <- function(reported_p, p_comparison, test_comparison, p_dec,
+                          low_p, up_p, alpha, pZeroError) {
+  # Treat a reported n.s. as p > alpha.
+
+  reported_p[p_comparison == "ns"] <- alpha
+  p_comparison[p_comparison == "ns"] <- ">"
+
   # p values smaller or equal to zero are errors ---------------------------
   
   if(pZeroError == TRUE & reported_p <= 0){

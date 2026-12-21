@@ -75,6 +75,8 @@ A data frame containing for each extracted statistic:
     "sided", "tailed", and/or "directional"?}
     \item{apa_factor}{What proportion of all detected p-values was part of a 
     fully APA reported result?}
+    \item{rounding_required}{TRUE when the result is consistent only
+    after allowing for rounding of the reported test statistic.}
 }
 }
 \description{

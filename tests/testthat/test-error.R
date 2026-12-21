@@ -221,3 +221,27 @@ test_that("cases where t > ... are correctly classified", {
   
 })
 
+
+
+test_that("statcheck explains when rounding the test statistic avoids an error", {
+  text <- c("r(97) = .17, p = .084", "r(97) = .17, p = .093",
+            "r(97) = .17, p = .010", "r(97) = .17, p < .09")
+  results <- statcheck(text, messages = FALSE)
+
+  expect_identical(results$error, c(FALSE, FALSE, TRUE, FALSE))
+  expect_identical(results$rounding_required, c(TRUE, FALSE, FALSE, TRUE))
+  expect_false("rounding_required" %in% names(
+    statcheck(text, AllPValues = TRUE, messages = FALSE)
+  ))
+})
+
+test_that("the rounding flag follows the selected tail", {
+  text <- c("r(97) = .17, p = .042", "r(97) = .17, p = .046")
+  forced <- statcheck(text, OneTailedTests = TRUE, messages = FALSE)
+  inferred <- statcheck(paste("one-tailed test:", text),
+                        OneTailedTxt = TRUE, messages = FALSE)
+
+  expect_identical(forced$rounding_required, c(TRUE, FALSE))
+  expect_identical(inferred$rounding_required, forced$rounding_required)
+  expect_equal(inferred$computed_p, forced$computed_p)
+})
