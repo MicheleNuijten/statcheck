@@ -110,9 +110,17 @@ process_stats <- function(test_type, test_stat, df1, df2, reported_p,
     }    
   }
   
+  # Use the selected p-value as both bounds to remove rounding of the test
+  # statistic while retaining the reported p-value's own rounding rules.
+  rounding_required <- !error && p_value_error(
+    reported_p, p_comparison, test_comparison, p_dec,
+    computed_p, computed_p, alpha, pZeroError
+  )
+
   result <- data.frame(computed_p = computed_p,
                        error = error,
-                       decision_error = decision_error)
+                       decision_error = decision_error,
+                       rounding_required = rounding_required)
   
   return(result) 
 }

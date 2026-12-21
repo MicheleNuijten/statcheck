@@ -104,6 +104,8 @@
 #'     "sided", "tailed", and/or "directional"?}
 #'     \item{apa_factor}{What proportion of all detected p-values was part of a 
 #'     fully APA reported result?}
+#'     \item{rounding_required}{TRUE when the result is consistent only
+#'     after allowing for rounding of the reported test statistic.}
 #' }
 #' 
 #' @examples 
@@ -225,6 +227,7 @@ statcheck <- function(texts,
     Res$Computed <- rep(NA, nrow(Res))
     Res$Error <- rep(NA, nrow(Res))
     Res$DecisionError <- rep(NA, nrow(Res))
+    Res$RoundingRequired <- rep(NA, nrow(Res))
     
     # row by row, process the extracted statistics in Res. Specifically,
     # compute the p-value, check if the result is an error and a decision error,
@@ -252,6 +255,7 @@ statcheck <- function(texts,
       Res$Computed[i] <- result$computed_p
       Res$Error[i] <- result$error
       Res$DecisionError[i] <- result$decision_error
+      Res$RoundingRequired[i] <- result$rounding_required
     }
     
     ###---------------------------------------------------------------------
@@ -267,13 +271,14 @@ statcheck <- function(texts,
     Res <- Res[ , c("Source", "Statistic", "df1", "df2", "Test.Comparison",
                     "Value", "Reported.Comparison", "Reported.P.Value",
                     "Computed", "Raw", "Error", "DecisionError", 
-                    "OneTailedInTxt", "APAfactor")]
+                    "OneTailedInTxt", "APAfactor", "RoundingRequired")]
     
     # rename columns based on the variable names in the script constants.R
     colnames(Res) <- c(VAR_SOURCE, VAR_TYPE, VAR_DF1, VAR_DF2, 
                        VAR_TEST_COMPARISON, VAR_TEST_VALUE, VAR_P_COMPARISON,
                        VAR_REPORTED_P, VAR_COMPUTED_P, VAR_RAW, VAR_ERROR, 
-                       VAR_DEC_ERROR, VAR_1TAILTXT, VAR_APAFACTOR)
+                       VAR_DEC_ERROR, VAR_1TAILTXT, VAR_APAFACTOR,
+                       VAR_ROUNDING_REQUIRED)
     
   }
   
