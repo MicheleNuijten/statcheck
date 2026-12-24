@@ -44,9 +44,9 @@ one-sided tests. If one or more of these strings is found in the text AND the
 result would have been correct if it was a one-sided test, the result is 
 assumed to be indeed one-sided and is counted as correct.}
 
-\item{AllPValues}{Logical. If TRUE, the output will consist of a dataframe 
-with all detected p values, also the ones that were not part of the full 
-results in APA format.}
+\item{AllPValues}{Use \code{FALSE} for complete tests, \code{TRUE} for all
+detected p-values without test details, or \code{"with_tests"} for all
+detected p-values with available test details.}
 
 \item{messages}{Logical. If TRUE, statcheck will print a progress bar while 
 it's extracting statistics from text.}
@@ -76,6 +76,9 @@ A data frame containing for each extracted statistic:
     \item{apa_factor}{What proportion of all detected p-values was part of a 
     fully APA reported result?}
 }
+With \code{AllPValues = "with_tests"}, rows follow their order in each text.
+P-values without a complete test retain their source, comparison, value, and
+raw text. Their test statistics and error flags are \code{NA}.
 }
 \description{
 \code{statcheck} extracts Null Hypothesis Significance (NHST) results from 
@@ -132,6 +135,7 @@ merely detects wether a set of numbers is consistent with each other.
 \examples{
 txt <- "blablabla the effect was very significant (t(100)=1, p < 0.001)"
 statcheck(txt)
+statcheck(paste("Another result had p = .07.", txt), AllPValues = "with_tests")
 
 }
 \seealso{
